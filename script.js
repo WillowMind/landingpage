@@ -262,6 +262,12 @@
       };
       if (!FORM_ENDPOINT) { setTimeout(function () { done(true); }, 1200); return; }
       var data = new FormData(form);
+      // multi-select questions: send every pick as one line ("Stress, Grief or loss")
+      ["Reason", "Talk format"].forEach(function (name) {
+        var picks = data.getAll(name);
+        data.delete(name);
+        data.set(name, picks.length ? picks.join(", ") : "Not answered");
+      });
       // let "Reply" in Gmail go straight to the person, when they gave an email
       var contact = String(data.get("Email or phone") || "").trim();
       if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) data.set("_replyto", contact);
